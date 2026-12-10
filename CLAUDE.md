@@ -28,6 +28,9 @@ per-step and per-bar hits/misses/offsets, raw offsets and onset levels.
 
 When given an export: analyse it, say what it shows and what it can't, propose changes, then build them.
 
+The Drum Coach bot in Orca (on Octavia) does this weekly: Daniel saves exports to the Drive folder "Drum Coach
+exports", and the bot follows `tools/export-review.md`. Downloaded exports go in `exports/` (gitignored).
+
 ### Changelog of usage-driven changes
 - 2026-10-22, first export (1 session, quit after 2 of 5 items; Double strokes dropped 60→36 BPM; mic caught
   53% of notes): lowered start tempos (16ths rudiments 40 BPM), warm-up ratings now count, ratings use the
