@@ -22,9 +22,9 @@ export function TimingStrip({ offsets }: { offsets: number[] }) {
         ))}
       </svg>
       <div className="timing-legend small muted">
-        <span>← {t('player.early')}</span>
+        <span>{t('player.early')}</span>
         <span>{t('player.onTime')}</span>
-        <span>{t('player.late')} →</span>
+        <span>{t('player.late')}</span>
       </div>
     </div>
   )

@@ -89,8 +89,8 @@ export function MicTest() {
           {t('set.micHits', { n: hits })}
         </span>
       </div>
-      <button className={`btn ${running ? 'primary' : 'ghost'}`} onClick={running ? stop : start}>
-        {running ? `■ ${t('set.micTestStop')}` : `▶ ${t('set.micTestStart')}`}
+      <button className={`btn ${running ? 'primary' : ''}`} onClick={running ? stop : start}>
+        {running ? t('set.micTestStop') : t('set.micTestStart')}
       </button>
       {error && <p className="error small">{t('player.micError', { msg: error })}</p>}
     </div>

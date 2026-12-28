@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useApp, exerciseTitle } from '../state'
+import { useApp, exerciseTitle, stickingText } from '../state'
 import { db } from '../db/dexie'
 import type { ReviewRecord, SessionRecord } from '../model/card'
 import { STAGES } from '../model/exercise'
@@ -29,27 +29,27 @@ export function Stats() {
     .slice(0, 12)
 
   return (
-    <div className="screen stats">
-      <h1>{t('stats.title')}</h1>
-      <div className="tiles">
-        <div className="tile">
+    <>
+      <h1 className="page-head">{t('stats.title')}</h1>
+      <div className="tile figures">
+        <div>
           <strong>{streak(reviews)}</strong>
           <span>{t('stats.streak')}</span>
         </div>
-        <div className="tile">
+        <div>
           <strong>{weeks.at(-1)!.minutes}</strong>
           <span>{t('stats.week')}</span>
         </div>
-        <div className="tile">
+        <div>
           <strong>{sessions.filter((s) => s.itemsDone > 0).length}</strong>
           <span>{t('stats.total')}</span>
         </div>
       </div>
 
-      {reviews.length === 0 && <p className="muted center">{t('stats.empty')}</p>}
+      {reviews.length === 0 && <p className="muted">{t('stats.empty')}</p>}
 
-      <section className="card">
-        <h3>{t('stats.minutesChart')}</h3>
+      <section className="tile">
+        <h2>{t('stats.minutesChart')}</h2>
         <BarChart
           data={weeks.map((w) => ({ key: String(w.start), label: fmtDay(w.start), value: w.minutes }))}
           hover={hover}
@@ -58,8 +58,8 @@ export function Stats() {
         />
       </section>
 
-      <section className="card">
-        <h3>{t('stats.timingChart')}</h3>
+      <section className="tile">
+        <h2>{t('stats.timingChart')}</h2>
         {timing.length < 2 ? (
           <p className="muted small">{t('stats.timingEmpty')}</p>
         ) : (
@@ -72,13 +72,12 @@ export function Stats() {
         )}
       </section>
 
-      <section className="card">
-        <h3>{t('stats.stages')}</h3>
+      <section className="tile">
+        <h2>{t('stats.stages')}</h2>
         <ul className="meters">
           {progress.map((p) => (
-            <li key={p.stage} className={p.unlocked ? '' : 'locked'}>
+            <li key={p.stage}>
               <span className="small">
-                {p.unlocked ? '' : '🔒 '}
                 {t(`family.${STAGES[p.stage]}`)}
               </span>
               <div className="meter" title={`${p.solid}/${p.total}`}>
@@ -86,7 +85,7 @@ export function Stats() {
                 <div className="meter-solid" style={{ width: `${(p.solid / p.total) * 100}%` }} />
               </div>
               <span className="small mono muted">
-                {p.solid}/{p.total}
+                {p.unlocked ? t('lib.cards', { intro: p.introduced, total: p.total, solid: p.solid }) : t('lib.locked')}
               </span>
             </li>
           ))}
@@ -94,13 +93,13 @@ export function Stats() {
       </section>
 
       {tempos.length > 0 && (
-        <section className="card">
-          <h3>{t('stats.tempos')}</h3>
+        <section className="tile">
+          <h2>{t('stats.tempos')}</h2>
           <ul className="meters">
             {tempos.map(({ c, ex }) => (
               <li key={c.id}>
                 <span className="small">
-                  {exerciseTitle(ex, t)} <span className="mono muted">{ex.label}</span>
+                  {exerciseTitle(ex, t)} <span className="mono muted">{stickingText(ex, settings.lang)}</span>
                 </span>
                 <div className="meter">
                   <div
@@ -116,7 +115,7 @@ export function Stats() {
           </ul>
         </section>
       )}
-    </div>
+    </>
   )
 }
 
@@ -143,7 +142,7 @@ function niceMax(v: number): number {
   return Math.ceil(v / p) * p
 }
 
-function Axis({ max, unit }: { max: number; unit: string }) {
+function Axis({ max }: { max: number }) {
   const ticks = [0, max / 2, max]
   const y = (v: number) => PAD.t + (H - PAD.t - PAD.b) * (1 - v / max)
   return (
@@ -156,9 +155,6 @@ function Axis({ max, unit }: { max: number; unit: string }) {
           </text>
         </g>
       ))}
-      <text x={2} y={PAD.t - 2} className="unit">
-        {unit}
-      </text>
     </g>
   )
 }
@@ -173,7 +169,7 @@ function BarChart({ data, hover, setHover, unit }: ChartProps) {
   return (
     <div className="chart">
       <svg viewBox={`0 0 ${W} ${H}`} role="img">
-        <Axis max={max} unit={unit} />
+        <Axis max={max} />
         {data.map((d, i) => {
           const x = PAD.l + i * slot + (slot - bw) / 2
           const top = y(d.value)
@@ -221,7 +217,7 @@ function LineChart({ data, hover, setHover, unit }: ChartProps) {
   return (
     <div className="chart">
       <svg viewBox={`0 0 ${W} ${H}`} role="img">
-        <Axis max={max} unit={unit} />
+        <Axis max={max} />
         <path d={path} className="line" />
         {hi >= 0 && <line x1={x(hi)} x2={x(hi)} y1={PAD.t} y2={H - PAD.b} className="crosshair" />}
         {data.map((d, i) => (

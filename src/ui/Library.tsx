@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useApp, exerciseTitle, exerciseSubtitle } from '../state'
+import { useApp, exerciseTitle, exerciseSubtitle, stickingText } from '../state'
 import { STAGES } from '../model/exercise'
 import type { Exercise } from '../model/exercise'
 import { newCard, isDue } from '../srs/scheduler'
@@ -8,7 +8,7 @@ import { LimbGrid } from './LimbGrid'
 import { track } from '../telemetry'
 
 export function Library({ onPractice }: { onPractice: (plan: PlanItem[]) => void }) {
-  const { t, exercises, progress, cards, putCard } = useApp()
+  const { t, settings, exercises, progress, cards, putCard } = useApp()
   const [open, setOpen] = useState<number | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
   const now = new Date()
@@ -20,15 +20,17 @@ export function Library({ onPractice }: { onPractice: (plan: PlanItem[]) => void
   }
 
   return (
-    <div className="screen library">
-      <h1>{t('lib.title')}</h1>
-      <p className="muted small">{t('lib.pinHint')}</p>
+    <>
+      <header className="page-head">
+        <h1>{t('lib.title')}</h1>
+        <p className="muted">{t('lib.pinHint')}</p>
+      </header>
       {STAGES.map((family, stage) => {
         const p = progress[stage]
         const list = exercises.filter((e) => e.stage === stage)
         const page = list[0]?.bookPage
         return (
-          <section key={family} className={`stage ${p.unlocked ? '' : 'locked'}`}>
+          <section key={family} className={'tile stage'}>
             <button className="stage-head" onClick={() => {
                 if (open !== stage) track('stage_open', { stage, unlocked: p.unlocked })
                 setOpen(open === stage ? null : stage)
@@ -39,11 +41,11 @@ export function Library({ onPractice }: { onPractice: (plan: PlanItem[]) => void
                 <span className="small muted">
                   {p.unlocked
                     ? t('lib.cards', { intro: p.introduced, total: p.total, solid: p.solid })
-                    : `🔒 ${t('lib.locked')}`}
-                  {page ? ` · 📖 p. ${page}` : ''}
+                    : t('lib.locked')}
+                  {page ? `, ${t('player.book', { n: page })}` : ''}
                 </span>
               </span>
-              <span className="chev">{open === stage ? '▾' : '▸'}</span>
+              <span className="chev" aria-hidden />
             </button>
             {open === stage && (
               <div className="stage-body">
@@ -55,17 +57,17 @@ export function Library({ onPractice }: { onPractice: (plan: PlanItem[]) => void
                     const isOpen = selected === ex.id
                     return (
                       <li key={ex.id} className={isOpen ? 'open' : ''}>
-                        <button className="ex-row" onClick={() => {
+                        <button className="ex-row" aria-expanded={isOpen} onClick={() => {
                             if (!isOpen) track('exercise_open', { stage, started: !!c }, ex.id)
                             setSelected(isOpen ? null : ex.id)
                           }}>
                           <span>
                             <strong>{exerciseTitle(ex, t)}</strong>
                             {sub && <span className="small muted"> + {sub}</span>}
-                            <span className="mono small muted block">{ex.label}</span>
+                            <span className="sticking small muted block">{stickingText(ex, settings.lang)}</span>
                           </span>
                           <span className="small right">
-                            {c?.pinned && '📌 '}
+                            {c?.pinned && <span className="block muted">{t('lib.pinned')}</span>}
                             {c ? (
                               <>
                                 {c.bestCleanBpm || '–'}/{ex.targetBpm}
@@ -80,16 +82,16 @@ export function Library({ onPractice }: { onPractice: (plan: PlanItem[]) => void
                           <div className="ex-detail">
                             <LimbGrid exercise={ex} />
                             <div className="actions">
-                              <button className="btn ghost" onClick={() => togglePin(ex)}>
-                                📌 {c?.pinned ? t('lib.unpin') : t('lib.pin')}
+                              <button className="btn" onClick={() => togglePin(ex)}>
+                                {c?.pinned ? t('lib.unpin') : t('lib.pin')}
                               </button>
                               <button
-                                className="btn primary"
+                                className="btn primary grow"
                                 onClick={() =>
                                   onPractice([{ exerciseId: ex.id, mode: c ? 'review' : 'new', bpm: c?.bpm ?? ex.startBpm }])
                                 }
                               >
-                                ▶ {t('lib.practice')}
+                                {t('lib.practice')}
                               </button>
                             </div>
                           </div>
@@ -103,6 +105,6 @@ export function Library({ onPractice }: { onPractice: (plan: PlanItem[]) => void
           </section>
         )
       })}
-    </div>
+    </>
   )
 }

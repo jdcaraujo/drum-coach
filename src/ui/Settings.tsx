@@ -58,15 +58,15 @@ export function Settings() {
   }
 
   return (
-    <div className="screen settings">
-      <h1>{t('set.title')}</h1>
+    <>
+      <h1 className="page-head">{t('set.title')}</h1>
 
-      <section className="card">
+      <section className="tile">
         <label className="row">
           <span>{t('set.language')}</span>
-          <div className="segmented small">
+          <div className="chips">
             {(['en', 'pt'] as const).map((l) => (
-              <button key={l} className={settings.lang === l ? 'on' : ''} onClick={() => updateSettings({ lang: l })}>
+              <button key={l} className="chip" aria-pressed={settings.lang === l} onClick={() => updateSettings({ lang: l })}>
                 {l === 'en' ? 'English' : 'Português'}
               </button>
             ))}
@@ -115,8 +115,8 @@ export function Settings() {
         </label>
       </section>
 
-      <section className="card">
-        <h3>🎙 {t('set.calibration')}</h3>
+      <section className="tile">
+        <h2>{t('set.calibration')}</h2>
         <label className="row">
           <span>{t('set.mic')}</span>
           <input
@@ -144,7 +144,7 @@ export function Settings() {
         </p>
         <div className="cal-buttons">
           {(['loopback', 'tap'] as const).map((m) => (
-            <button key={m} className="btn ghost cal" disabled={!!calState} onClick={() => runCalibration(m)}>
+            <button key={m} className="btn cal" disabled={!!calState} onClick={() => runCalibration(m)}>
               <strong>{t(m === 'loopback' ? 'set.loopback' : 'set.tap')}</strong>
               <span className="small muted">{t(m === 'loopback' ? 'set.loopbackHint' : 'set.tapHint')}</span>
               {calState?.method === m && (
@@ -155,18 +155,18 @@ export function Settings() {
             </button>
           ))}
         </div>
-        <p className="muted small">🎧 {t('set.headphones')}</p>
+        <p className="muted small">{t('set.headphones')}</p>
       </section>
 
-      <section className="card">
-        <h3>{t('set.backup')}</h3>
+      <section className="tile">
+        <h2>{t('set.backup')}</h2>
         <p className="muted small">{t('set.exportHint')}</p>
         <div className="actions">
-          <button className="btn ghost" onClick={doExport}>
-            ⬇ {t('set.export')}
+          <button className="btn" onClick={doExport}>
+            {t('set.export')}
           </button>
-          <button className="btn ghost" onClick={() => fileRef.current?.click()}>
-            ⬆ {t('set.import')}
+          <button className="btn" onClick={() => fileRef.current?.click()}>
+            {t('set.import')}
           </button>
           <input
             ref={fileRef}
@@ -178,8 +178,8 @@ export function Settings() {
         </div>
       </section>
 
-      {message && <p className="notice">{message}</p>}
-      <p className="muted small">📖 {t('set.about')}</p>
-    </div>
+      {message && <p className="tile" role="status">{message}</p>}
+      <p className="aside muted small">{t('set.about')}</p>
+    </>
   )
 }
