@@ -32,7 +32,8 @@ export function LimbGrid({ exercise: ex, active = -1, compact = false, split = f
   const lines = canSplit ? ex.bars * 2 : ex.bars
   const labelW = 30
   const cell = compact ? 18 : 22
-  const rowH = compact ? 18 : 26
+  // Two hands leave room for taller rows
+  const rowH = compact ? 18 : canSplit && rows.length <= 2 ? 36 : 26
   const countH = compact ? 0 : 16
   const barGap = compact ? 6 : 12
   const barH = countH + rows.length * rowH

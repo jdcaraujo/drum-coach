@@ -11,11 +11,11 @@ export function TimingStrip({ offsets }: { offsets: number[] }) {
         <rect x={50 - (10 / range) * 46} y={2} width={(20 / range) * 46} height={14} className="ok-zone" />
         <line x1={50} x2={50} y1={0} y2={18} className="centre" />
         {offsets.map((o, i) => (
-          <circle
+          <path
             key={i}
-            cx={x(o)}
-            cy={9}
-            r={1.8}
+            // A dot that stays round while the strip stretches
+            d={`M${x(o)} 9h.01`}
+            vectorEffect="non-scaling-stroke"
             className={Math.abs(o) <= 10 ? 'dot ok' : Math.abs(o) <= 25 ? 'dot warn' : 'dot bad'}
             opacity={0.25 + (0.75 * (i + 1)) / offsets.length}
           />

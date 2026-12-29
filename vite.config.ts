@@ -18,8 +18,8 @@ export default defineConfig({
         name: 'Drum Coach',
         short_name: 'Drum Coach',
         description: 'Limb independence and rudiments practice with spaced repetition',
-        theme_color: '#06070d',
-        background_color: '#06070d',
+        theme_color: '#0a0b0e',
+        background_color: '#0a0b0e',
         display: 'standalone',
         orientation: 'any',
         icons: [

@@ -11,7 +11,10 @@ import { tempoPlayedLongest } from '../srs/tempo'
 import type { PlanItem } from '../srs/planner'
 import type { BpmChange, RatingName, TimingSummary } from '../model/card'
 import { HANDS, limbsUsed } from '../model/exercise'
+import { Icon, ModeTile } from './Icon'
 import { LimbGrid } from './LimbGrid'
+import { still } from './motion'
+import { Pad } from './Pad'
 import { TimingStrip } from './TimingStrip'
 
 type Phase = 'ready' | 'playing' | 'rate' | 'done'
@@ -79,6 +82,19 @@ export function SessionPlayer({ plan, source, onExit }: Props) {
   const item = queue[idx]
   const ex = item ? exerciseById(item.exerciseId)! : null
   const card = item ? cards.get(item.exerciseId) : undefined
+
+  // Beckon's light around the box while it works: here it beats with the click, and goes out with it in a silent bar
+  const light = useRef<HTMLElement>(null)
+  const beat = ex && phase === 'playing' && !pos.muted ? Math.floor(pos.n / ex.subdivision) : null
+  const lit = beat !== null && ex !== null && beat >= -ex.beatsPerBar
+  useEffect(() => {
+    if (!lit || !ex || beat === null || still()) return
+    const down = beat % ex.beatsPerBar === 0
+    light.current?.animate([{ opacity: down ? 1 : 0.6 }, { opacity: 0 }], {
+      duration: Math.min(700, (60000 / bpmRef.current) * 0.85),
+      easing: 'ease-out',
+    })
+  }, [beat, lit])
 
   const created = useRef(false)
 
@@ -288,6 +304,8 @@ export function SessionPlayer({ plan, source, onExit }: Props) {
 
   async function onRate(r: RatingName) {
     if (!ex || !item) return
+    // The answers appear where Stop was: a double tap on Stop must not rate
+    if (Date.now() - attempt.current.stopAt < 500) return
     const now = new Date()
     const durationSec = Math.round(metro.current ? metro.current.ctx.currentTime - startedAt.current : 0)
     const a = attempt.current
@@ -375,13 +393,17 @@ export function SessionPlayer({ plan, source, onExit }: Props) {
     const minutes = Math.max(1, Math.round((Date.now() - sessionStart.current) / 60000))
     return (
       <div className="screen done-screen">
-        <div className="tile">
+        <header className="top" />
+        <section className="hello">
+          <Pad />
           <h1>{t('player.done')}</h1>
-          <p className="lead muted">{t('player.doneBody', { n: done, m: minutes })}</p>
+          <p className="muted">{t('player.doneBody', { n: done, m: minutes })}</p>
+        </section>
+        <footer className="dock">
           <button className="btn primary" onClick={onExit}>
             {t('player.home')}
           </button>
-        </div>
+        </footer>
       </div>
     )
   }
@@ -397,37 +419,42 @@ export function SessionPlayer({ plan, source, onExit }: Props) {
 
   return (
     <div className={`screen player phase-${phase}`}>
-      <header className="player-top">
-        <button className="chip" onClick={endSession}>
-          {t('player.end')}
+      <header className="top">
+        <button className="round" onClick={endSession} aria-label={t('player.end')}>
+          <Icon name="x" />
         </button>
-        <span className="muted small">{t('player.of', { i: idx + 1, n: queue.length })}</span>
+        <ModeTile mode={item.mode} />
+        <div className="where" key={idx}>
+          <h1>{exerciseTitle(ex, t)}</h1>
+          <p>
+            {t(`mode.${item.mode}` as Parameters<typeof t>[0])}, {t('player.of', { i: idx + 1, n: queue.length })}
+          </p>
+        </div>
+        {phase === 'ready' && (
+          <button className="round" onClick={skip} aria-label={t('player.skip')}>
+            <Icon name="skip-forward" />
+          </button>
+        )}
       </header>
-      <div className="progress-bar" aria-hidden>
-        <div style={{ width: `${(idx / queue.length) * 100}%` }} />
-      </div>
 
-      <section className="ex-head">
-        <h1>{exerciseTitle(ex, t)}</h1>
+      <section className="ex-head" key={`head-${idx}`}>
         {subtitle && <p>+ {subtitle}</p>}
-        <p className="muted">
-          <strong>{t(`mode.${item.mode}` as Parameters<typeof t>[0])}.</strong> {modeHint}
-        </p>
+        <p className="muted">{modeHint}</p>
       </section>
 
-      <section className={`tile grid-wrap ${pos.muted ? 'silent' : ''}`}>
+      <section className={`pattern ${pos.muted ? 'silent' : ''}`} key={`pattern-${idx}`}>
         {hidden ? (
           <button className="hidden-grid" onClick={() => {
               setRevealed(true)
               track('reveal', { atStep: pos.n, phase, mode: item.mode }, ex.id)
             }}>
             <span>{t('player.hidden')}</span>
-            <span className="chip">{t('player.reveal')}</span>
+            <span className="btn">{t('player.reveal')}</span>
           </button>
         ) : (
           <LimbGrid exercise={ex} active={pos.index} split={split} />
         )}
-        <p className="grid-note small muted">
+        <p className="grid-note">
           <span className="sticking">{hidden ? '' : stickingText(ex, settings.lang)}</span>
           <span>
             {pos.muted
@@ -443,7 +470,7 @@ export function SessionPlayer({ plan, source, onExit }: Props) {
 
       {micOn && (phase === 'playing' || phase === 'rate') && (
         <section className="timing">
-          <TimingStrip offsets={live} />
+          {!(timing && !isReliable(timing)) && <TimingStrip offsets={live} />}
           {timing && isReliable(timing) && (
             <p className="small mono">
               {t('player.timing', { mean: timing.meanMs, sd: timing.sdMs, missed: timing.missed, extra: timing.extra })}
@@ -472,9 +499,9 @@ export function SessionPlayer({ plan, source, onExit }: Props) {
       {micError && <p className="error small">{t('player.micError', { msg: micError })}</p>}
 
       {phase === 'ready' && (
-        <div className="chips">
+        <div className="toggles">
           <button
-            className="chip"
+            className="btn"
             aria-pressed={guide && !micOn}
             disabled={micOn}
             onClick={() => {
@@ -482,72 +509,76 @@ export function SessionPlayer({ plan, source, onExit }: Props) {
               track('toggle', { name: 'guide', value: !guide }, ex.id)
             }}
           >
+            <Icon name="volume-2" />
             {t('player.guide')}
           </button>
           <button
-            className="chip"
+            className="btn"
             aria-pressed={micOn}
             onClick={() => {
               setMicOn(!micOn)
               track('toggle', { name: 'mic', value: !micOn }, ex.id)
             }}
           >
+            <Icon name="mic" />
             {t('player.mic')}
           </button>
         </div>
       )}
       {phase === 'ready' && lastResult && idx > 0 && (
-        <p className="last muted small">
+        <p className="last">
           {lastResult.title}. {t('player.nextTempo', { n: lastResult.bpm })}
         </p>
       )}
 
-      <footer className="glass">
+      <footer className="dock">
         {phase === 'rate' ? (
-          <>
-            <div className="rate-head">
-              <h2>{t('player.rateAt', { n: ratedPreview })}</h2>
-              {ratedPreview !== bpm && <p className="muted small">{t('player.ratedAt', { n: ratedPreview })}</p>}
-            </div>
-            <div className="rating-row">
+          <div className="box ask">
+            <h2>{t('player.rateAt', { n: ratedPreview })}</h2>
+            {ratedPreview !== bpm && <p className="muted small">{t('player.ratedAt', { n: ratedPreview })}</p>}
+            <div className="choices">
               {RATINGS.map((r) => (
-                <button key={r} className="btn rate" onClick={() => onRate(r)}>
-                  <strong>{t(`player.${r}`)}</strong>
-                  <span>{t(`player.${r}.hint`)}</span>
+                <button key={r} className="rate" onClick={() => onRate(r)}>
+                  <b>{t(`player.${r}`)}</b>
+                  <small>{t(`player.${r}.hint`)}</small>
                 </button>
               ))}
             </div>
-          </>
+          </div>
         ) : (
-          <>
-            <div className="tempo">
-              <button className="btn round" onClick={() => changeBpm(-4)} aria-label="-4 BPM">
-                −
+          <div className="halo">
+            <i ref={light} />
+            <div className="box composer">
+              <button className="round" onClick={() => changeBpm(-4)} aria-label="-4 BPM">
+                <Icon name="minus" />
               </button>
-              <div className="bpm">
-                <p>
+              <p className="bpm">
+                <span>
                   <strong>{bpm}</strong> {t('player.bpm')}
-                </p>
-                <p className="muted small">
+                </span>
+                <small>
                   {t('player.target', { n: ex.targetBpm })}
                   {card?.bestCleanBpm ? `, ${t('player.best', { n: card.bestCleanBpm })}` : ''}
-                </p>
-              </div>
-              <button className="btn round" onClick={() => changeBpm(4)} aria-label="+4 BPM">
-                +
+                </small>
+              </p>
+              <button className="round" onClick={() => changeBpm(4)} aria-label="+4 BPM">
+                <Icon name="plus" />
               </button>
-            </div>
-            <div className="actions">
-              {phase === 'ready' && (
-                <button className="btn" onClick={skip}>
-                  {t('player.skip')}
+              {phase === 'ready' ? (
+                <button className="go" onClick={start} aria-label={t('player.startAt', { n: bpm })}>
+                  <span>
+                    <Icon name="play" />
+                  </span>
+                </button>
+              ) : (
+                <button className="go stop" onClick={stop} aria-label={t('player.stop')}>
+                  <span>
+                    <Icon name="square" />
+                  </span>
                 </button>
               )}
-              <button className="btn primary grow" onClick={phase === 'ready' ? start : stop}>
-                {phase === 'ready' ? t('player.startAt', { n: bpm }) : t('player.stop')}
-              </button>
             </div>
-          </>
+          </div>
         )}
       </footer>
     </div>

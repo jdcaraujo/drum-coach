@@ -1,5 +1,6 @@
 export const en = {
   'app.name': 'Drum Coach',
+  'nav.back': 'Back',
   'nav.today': 'Today',
   'nav.library': 'Library',
   'nav.stats': 'Progress',
@@ -55,16 +56,13 @@ export const en = {
   'mode.gap.hint': 'The click drops out every other bar. Keep the time yourself.',
   'mode.recall.hint': 'Play it from the name alone, then reveal to check.',
 
-  'home.greeting': "Today's practice",
+  'home.question': 'How long do you have\nto practise today?',
   'home.minutes': '{n} min',
   'home.items': '{n} exercises',
   'home.due': '{n} due for review',
   'home.new': '{n} new',
-  'home.first': 'First up:',
-  'home.length': 'Length',
   'home.startFor': 'Start {n} minutes',
   'home.streak': '{n}-day streak',
-  'home.noStreak': 'Start a streak today',
   'home.stage': 'Current stage',
   'home.tip': 'Tip: interleaving feels harder than repeating one exercise, but it sticks better.',
 
@@ -109,7 +107,6 @@ export const en = {
   'player.doneBody': '{n} exercises in {m} min. Nice work.',
   'player.home': 'Back to today',
 
-  'lib.title': 'Library',
   'lib.locked': 'Locked',
   'lib.lockedHint': 'Opens when 4 cards in the previous stage are clean at 70% of target tempo.',
   'lib.cards': '{intro}/{total} started, {solid} solid',
@@ -121,7 +118,6 @@ export const en = {
   'lib.due': 'due',
   'lib.notStarted': 'not started',
 
-  'stats.title': 'Progress',
   'stats.streak': 'Day streak',
   'stats.week': 'Minutes this week',
   'stats.total': 'Total sessions',
@@ -132,8 +128,14 @@ export const en = {
   'stats.tempos': 'Best clean tempo vs target',
   'stats.empty': 'Nothing yet — finish a session to see progress.',
 
-  'set.title': 'Settings',
+  'set.general': 'General',
+  'set.practice': 'Practice',
+  'set.microphone': 'Microphone',
   'set.language': 'Language',
+  'set.look': 'Appearance',
+  'set.look.auto': 'Auto',
+  'set.look.light': 'Light',
+  'set.look.dark': 'Dark',
   'set.clickVolume': 'Click volume',
   'set.guide': 'Hear pattern by default',
   'set.mic': 'Mic timing by default',

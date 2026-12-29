@@ -30,8 +30,7 @@ export function Stats() {
 
   return (
     <>
-      <h1 className="page-head">{t('stats.title')}</h1>
-      <div className="tile figures">
+      <div className="figures">
         <div>
           <strong>{streak(reviews)}</strong>
           <span>{t('stats.streak')}</span>
@@ -48,7 +47,7 @@ export function Stats() {
 
       {reviews.length === 0 && <p className="muted">{t('stats.empty')}</p>}
 
-      <section className="tile">
+      <section className="group">
         <h2>{t('stats.minutesChart')}</h2>
         <BarChart
           data={weeks.map((w) => ({ key: String(w.start), label: fmtDay(w.start), value: w.minutes }))}
@@ -58,7 +57,7 @@ export function Stats() {
         />
       </section>
 
-      <section className="tile">
+      <section className="group">
         <h2>{t('stats.timingChart')}</h2>
         {timing.length < 2 ? (
           <p className="muted small">{t('stats.timingEmpty')}</p>
@@ -72,7 +71,7 @@ export function Stats() {
         )}
       </section>
 
-      <section className="tile">
+      <section className="group">
         <h2>{t('stats.stages')}</h2>
         <ul className="meters">
           {progress.map((p) => (
@@ -93,7 +92,7 @@ export function Stats() {
       </section>
 
       {tempos.length > 0 && (
-        <section className="tile">
+        <section className="group">
           <h2>{t('stats.tempos')}</h2>
           <ul className="meters">
             {tempos.map(({ c, ex }) => (

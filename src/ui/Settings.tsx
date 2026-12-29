@@ -4,12 +4,24 @@ import { exportAll, importAll } from '../db/dexie'
 import { calibrate } from '../audio/calibration'
 import type { CalibrationMethod } from '../audio/calibration'
 import { track, deviceInfo, BUILD } from '../telemetry'
+import { Icon } from './Icon'
+import type { IconName } from './Icon'
 import { MicTest } from './MicTest'
+import { Seg } from './Seg'
+import { getLook, setLook } from './theme'
+import type { Look } from './theme'
+
+const LOOKS: Array<[Look, IconName]> = [
+  ['auto', 'contrast'],
+  ['light', 'sun'],
+  ['dark', 'moon'],
+]
 
 export function Settings() {
   const { t, settings, updateSettings, refresh } = useApp()
   const [calState, setCalState] = useState<{ method: CalibrationMethod; progress: number } | null>(null)
   const [message, setMessage] = useState<string | null>(null)
+  const [look, setLookState] = useState(getLook)
   const fileRef = useRef<HTMLInputElement>(null)
 
   async function runCalibration(method: CalibrationMethod) {
@@ -59,25 +71,52 @@ export function Settings() {
 
   return (
     <>
-      <h1 className="page-head">{t('set.title')}</h1>
-
-      <section className="tile">
-        <label className="row">
+      <section className="group">
+        <h2>{t('set.general')}</h2>
+        <div className="row col">
           <span>{t('set.language')}</span>
-          <div className="chips">
-            {(['en', 'pt'] as const).map((l) => (
-              <button key={l} className="chip" aria-pressed={settings.lang === l} onClick={() => updateSettings({ lang: l })}>
-                {l === 'en' ? 'English' : 'Português'}
-              </button>
-            ))}
-          </div>
-        </label>
+          <Seg
+            label={t('set.language')}
+            value={settings.lang}
+            options={[
+              { value: 'en', label: 'English' },
+              { value: 'pt', label: 'Português' },
+            ]}
+            onChange={(lang) => updateSettings({ lang })}
+          />
+        </div>
+        <div className="row col">
+          <span>{t('set.look')}</span>
+          <Seg
+            label={t('set.look')}
+            value={look}
+            options={LOOKS.map(([value, icon]) => ({
+              value,
+              label: (
+                <>
+                  <Icon name={icon} />
+                  {t(`set.look.${value}`)}
+                </>
+              ),
+            }))}
+            onChange={(v) => {
+              track('setting_change', { key: 'look', from: look, to: v })
+              setLook(v)
+              setLookState(v)
+            }}
+          />
+        </div>
+      </section>
+
+      <section className="group">
+        <h2>{t('set.practice')}</h2>
         <label className="row col">
           <span>
             {t('set.clickVolume')} <span className="muted mono">{Math.round(settings.clickVolume * 100)}%</span>
           </span>
           <input
             type="range"
+            style={{ '--at': (settings.clickVolume - 0.1) / 0.9 } as React.CSSProperties}
             min={0.1}
             max={1}
             step={0.05}
@@ -87,10 +126,12 @@ export function Settings() {
         </label>
         <label className="row">
           <span>{t('set.guide')}</span>
-          <input type="checkbox" checked={settings.guide} onChange={(e) => updateSettings({ guide: e.target.checked })} />
+          <input type="checkbox"
+            role="switch" checked={settings.guide} onChange={(e) => updateSettings({ guide: e.target.checked })} />
         </label>
         <label className="row">
           <span>{t('set.newPerSession')}</span>
+          <span className="pick">
           <select
             value={settings.newPerSession}
             onChange={(e) => updateSettings({ newPerSession: Number(e.target.value) })}
@@ -101,6 +142,8 @@ export function Settings() {
               </option>
             ))}
           </select>
+          <Icon name="chevron-down" />
+          </span>
         </label>
         <label className="row">
           <span>
@@ -109,18 +152,20 @@ export function Settings() {
           </span>
           <input
             type="checkbox"
+            role="switch"
             checked={settings.unlockAll}
             onChange={(e) => updateSettings({ unlockAll: e.target.checked })}
           />
         </label>
       </section>
 
-      <section className="tile">
-        <h2>{t('set.calibration')}</h2>
+      <section className="group">
+        <h2>{t('set.microphone')}</h2>
         <label className="row">
           <span>{t('set.mic')}</span>
           <input
             type="checkbox"
+            role="switch"
             checked={settings.micEnabled}
             onChange={(e) => updateSettings({ micEnabled: e.target.checked })}
           />
@@ -131,6 +176,7 @@ export function Settings() {
           </span>
           <input
             type="range"
+            style={{ '--at': settings.micSensitivity } as React.CSSProperties}
             min={0}
             max={1}
             step={0.05}
@@ -139,6 +185,7 @@ export function Settings() {
           />
         </label>
         <MicTest />
+        <strong>{t('set.calibration')}</strong>
         <p className="small">
           {settings.latencyMs !== null ? t('set.latency', { n: settings.latencyMs }) : t('set.latencyNone')}
         </p>
@@ -158,14 +205,16 @@ export function Settings() {
         <p className="muted small">{t('set.headphones')}</p>
       </section>
 
-      <section className="tile">
+      <section className="group">
         <h2>{t('set.backup')}</h2>
         <p className="muted small">{t('set.exportHint')}</p>
         <div className="actions">
           <button className="btn" onClick={doExport}>
+            <Icon name="download" />
             {t('set.export')}
           </button>
           <button className="btn" onClick={() => fileRef.current?.click()}>
+            <Icon name="upload" />
             {t('set.import')}
           </button>
           <input
@@ -178,8 +227,8 @@ export function Settings() {
         </div>
       </section>
 
-      {message && <p className="tile" role="status">{message}</p>}
-      <p className="aside muted small">{t('set.about')}</p>
+      {message && <p className="notice" role="status">{message}</p>}
+      <p className="aside">{t('set.about')}</p>
     </>
   )
 }

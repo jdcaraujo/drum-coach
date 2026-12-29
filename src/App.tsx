@@ -6,18 +6,15 @@ import { Library } from './ui/Library'
 import { Stats } from './ui/Stats'
 import { Settings } from './ui/Settings'
 import { SessionPlayer } from './ui/SessionPlayer'
-import { Sky } from './ui/Sky'
+import { Bar } from './ui/Bar'
+import { travel } from './ui/motion'
 import { installGlobalTracking, track } from './telemetry'
 
-type Tab = 'today' | 'library' | 'stats' | 'settings'
-
-const TABS: Tab[] = ['today', 'library', 'stats', 'settings']
+export type Tab = 'today' | 'library' | 'stats' | 'settings'
 
 function Shell() {
   const { ready, t } = useApp()
   const [tab, setTab] = useState<Tab>('today')
-  // The tiles rise once, when the app opens; not on every tab
-  const [moved, setMoved] = useState(false)
   const [session, setSession] = useState<{ plan: PlanItem[]; source: 'today' | 'library' } | null>(null)
 
   useEffect(() => installGlobalTracking(), [])
@@ -25,50 +22,41 @@ function Shell() {
     if (!session) track('screen_view', { screen: tab })
   }, [tab, session])
 
-  if (!ready) return <div className="screen" aria-busy="true"><main><div className="tile wait" /><div className="tile wait" /></main></div>
+  // The phone's Back goes from an inner screen to Today, instead of out of the app
+  useEffect(() => {
+    const onPop = () => {
+      setTab((history.state?.tab as Tab) ?? 'today')
+      scrollTo(0, 0)
+    }
+    onPop()
+    addEventListener('popstate', onPop)
+    return () => removeEventListener('popstate', onPop)
+  }, [])
 
-  if (session) {
-    return <SessionPlayer plan={session.plan} source={session.source} onExit={() => setSession(null)} />
+  function open(to: Tab) {
+    history.pushState({ tab: to }, '')
+    setTab(to)
+    scrollTo(0, 0)
   }
 
-  const nav = (
-    <nav className="tabs">
-      {TABS.map((id) => (
-        <button
-          key={id}
-          aria-current={tab === id ? 'page' : undefined}
-          onClick={() => {
-            setMoved(true)
-            setTab(id)
-            scrollTo(0, 0)
-          }}
-        >
-          {t(`nav.${id}`)}
-        </button>
-      ))}
-    </nav>
-  )
+  if (!ready) return <div className="screen" aria-busy="true"><header className="top" /></div>
+
+  if (session) {
+    return <SessionPlayer plan={session.plan} source={session.source} onExit={() => travel(() => setSession(null))} />
+  }
+
+  if (tab === 'today') {
+    return <Home onOpen={open} onStart={(plan) => travel(() => setSession({ plan, source: 'today' }))} />
+  }
 
   return (
-    <div className={`screen ${moved ? '' : 'arrive'}`}>
-      {tab === 'today' ? (
-        <Home
-          nav={nav}
-          onStart={(plan) => {
-            setMoved(true)
-            setSession({ plan, source: 'today' })
-          }}
-        />
-      ) : (
-        <>
-          <main>
-            {tab === 'library' && <Library onPractice={(plan) => setSession({ plan, source: 'library' })} />}
-            {tab === 'stats' && <Stats />}
-            {tab === 'settings' && <Settings />}
-          </main>
-          <footer className="glass">{nav}</footer>
-        </>
-      )}
+    <div className="screen">
+      <Bar title={t(`nav.${tab}`)} onBack={() => history.back()} />
+      <main className="inner" key={tab}>
+        {tab === 'library' && <Library onPractice={(plan) => travel(() => setSession({ plan, source: 'library' }))} />}
+        {tab === 'stats' && <Stats />}
+        {tab === 'settings' && <Settings />}
+      </main>
     </div>
   )
 }
@@ -76,7 +64,6 @@ function Shell() {
 export default function App() {
   return (
     <AppProvider>
-      <Sky />
       <Shell />
     </AppProvider>
   )

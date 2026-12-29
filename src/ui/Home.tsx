@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import type { ReactNode } from 'react'
+import type { Tab } from '../App'
 import { useApp, exerciseTitle, stickingText } from '../state'
 import { db } from '../db/dexie'
 import { planSession } from '../srs/planner'
@@ -7,12 +7,14 @@ import { isDue } from '../srs/scheduler'
 import type { PlanItem } from '../srs/planner'
 import { exerciseById } from '../generators'
 import { STAGES } from '../model/exercise'
-import { LimbGrid } from './LimbGrid'
+import { Icon, ModeTile } from './Icon'
+import { Pad } from './Pad'
+import { Seg } from './Seg'
 import { streak } from './stats'
 
 const LENGTHS = [10, 20, 30]
 
-export function Home({ onStart, nav }: { onStart: (plan: PlanItem[]) => void; nav: ReactNode }) {
+export function Home({ onStart, onOpen }: { onStart: (plan: PlanItem[]) => void; onOpen: (tab: Tab) => void }) {
   const { t, settings, updateSettings, cards, exercises, unlocked, version } = useApp()
   const [minutes, setMinutes] = useState(settings.sessionMinutes)
   const [streakDays, setStreakDays] = useState(0)
@@ -38,80 +40,73 @@ export function Home({ onStart, nav }: { onStart: (plan: PlanItem[]) => void; na
   const dueCount = [...cards.values()].filter((c) => isDue(c, now)).length
   const newCount = plan.filter((p) => p.mode === 'new').length
 
-  const first = plan[0] && exerciseById(plan[0].exerciseId)!
-
   return (
-    <>
-      <main className="home">
-        <section className="tile">
-          <header>
-            <h1>{t('home.greeting')}</h1>
-            <p className="muted">{streakDays > 0 ? t('home.streak', { n: streakDays }) : t('home.noStreak')}</p>
-          </header>
-          {first && (
-            <div className="first-up">
-              <p>
-                <span className="muted">{t('home.first')}</span> <strong>{exerciseTitle(first, t)}</strong>
-              </p>
-              <LimbGrid exercise={first} />
-            </div>
-          )}
-        </section>
+    <div className="screen home">
+      <header className="top">
+        <button className="round" onClick={() => onOpen('settings')} aria-label={t('nav.settings')}>
+          <Icon name="settings-2" />
+        </button>
+        <span className="gap" />
+        <button className="round" onClick={() => onOpen('library')} aria-label={t('nav.library')}>
+          <Icon name="library" />
+        </button>
+        <button className="round" onClick={() => onOpen('stats')} aria-label={t('nav.stats')}>
+          <Icon name="chart-no-axes-column" />
+        </button>
+      </header>
 
-        <section className="tile">
-          <h2 id="length-title">{t('home.length')}</h2>
-          <div className="chips" role="radiogroup" aria-labelledby="length-title">
-            {LENGTHS.map((m) => (
-              <button
-                key={m}
-                role="radio"
-                aria-checked={minutes === m}
-                className="chip"
-                onClick={() => {
-                  setMinutes(m)
-                  updateSettings({ sessionMinutes: m })
-                }}
-              >
-                {t('home.minutes', { n: m })}
-              </button>
-            ))}
-          </div>
-          <p className="muted small">
-            {[
-              t('home.items', { n: plan.length }),
-              t('home.due', { n: dueCount }),
-              t('home.new', { n: newCount }),
-            ].join(', ')}
-          </p>
-          <ol className="plan-list">
-            {plan.map((p, i) => {
-              const ex = exerciseById(p.exerciseId)!
-              return (
-                <li key={`${p.exerciseId}-${i}`}>
-                  <span className="grow">
-                    <strong>{exerciseTitle(ex, t)}</strong>
-                    <span className="sticking small muted">{stickingText(ex, settings.lang)}</span>
-                  </span>
-                  <span className="right">
-                    {p.bpm} {t('player.bpm')}
-                    <span className="block small muted">{t(`mode.${p.mode}` as Parameters<typeof t>[0])}</span>
-                  </span>
-                </li>
-              )
-            })}
-          </ol>
-        </section>
+      <section className="hello">
+        <Pad />
+        <h1>{t('home.question')}</h1>
+      </section>
 
-        <p className="aside muted small">
+      <section>
+        <div className="list-head">
+          <h2>
+            {[t('home.items', { n: plan.length }), t('home.due', { n: dueCount }), t('home.new', { n: newCount })].join(', ')}
+          </h2>
+          {streakDays > 0 && <span>{t('home.streak', { n: streakDays })}</span>}
+        </div>
+        <ol className="rows">
+          {plan.map((p, i) => {
+            const ex = exerciseById(p.exerciseId)!
+            return (
+              <li key={`${p.exerciseId}-${p.mode}`} className={i === 0 ? 'first' : ''} style={{ animationDelay: `${i * 35}ms` }}>
+                <ModeTile mode={p.mode} label={t(`mode.${p.mode}` as Parameters<typeof t>[0])} />
+                <span className="what">
+                  <b>{exerciseTitle(ex, t)}</b>
+                  <small>{stickingText(ex, settings.lang)}</small>
+                </span>
+                <span className="num">
+                  {p.bpm} {t('player.bpm')}
+                </span>
+              </li>
+            )
+          })}
+        </ol>
+        <p className="aside">
           {t('home.stage')}: {t(`family.${STAGES[unlocked]}`)}. {t('home.tip')}
         </p>
-      </main>
-      <footer className="glass">
-        <button className="btn primary" onClick={() => onStart(plan)}>
-          {t('home.startFor', { n: minutes })}
-        </button>
-        {nav}
+      </section>
+
+      <footer className="dock">
+        <div className="box composer">
+          <Seg
+            label={t('home.question')}
+            value={minutes}
+            options={LENGTHS.map((m) => ({ value: m, label: t('home.minutes', { n: m }) }))}
+            onChange={(m) => {
+              setMinutes(m)
+              updateSettings({ sessionMinutes: m })
+            }}
+          />
+          <button className="go" onClick={() => onStart(plan)} aria-label={t('home.startFor', { n: minutes })}>
+            <span>
+              <Icon name="play" />
+            </span>
+          </button>
+        </div>
       </footer>
-    </>
+    </div>
   )
 }

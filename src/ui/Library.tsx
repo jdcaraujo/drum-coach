@@ -4,6 +4,7 @@ import { STAGES } from '../model/exercise'
 import type { Exercise } from '../model/exercise'
 import { newCard, isDue } from '../srs/scheduler'
 import type { PlanItem } from '../srs/planner'
+import { Icon } from './Icon'
 import { LimbGrid } from './LimbGrid'
 import { track } from '../telemetry'
 
@@ -21,31 +22,28 @@ export function Library({ onPractice }: { onPractice: (plan: PlanItem[]) => void
 
   return (
     <>
-      <header className="page-head">
-        <h1>{t('lib.title')}</h1>
-        <p className="muted">{t('lib.pinHint')}</p>
-      </header>
+      <p className="intro">{t('lib.pinHint')}</p>
       {STAGES.map((family, stage) => {
         const p = progress[stage]
         const list = exercises.filter((e) => e.stage === stage)
         const page = list[0]?.bookPage
         return (
-          <section key={family} className={'tile stage'}>
+          <section key={family} className="stage">
             <button className="stage-head" onClick={() => {
                 if (open !== stage) track('stage_open', { stage, unlocked: p.unlocked })
                 setOpen(open === stage ? null : stage)
               }} aria-expanded={open === stage}>
-              <span className="stage-num">{stage + 1}</span>
-              <span className="stage-title">
-                <strong>{t(`family.${family}`)}</strong>
-                <span className="small muted">
+              <span className="tile plain">{p.unlocked ? stage + 1 : <Icon name="lock" />}</span>
+              <span className="what">
+                <b>{t(`family.${family}`)}</b>
+                <small>
                   {p.unlocked
                     ? t('lib.cards', { intro: p.introduced, total: p.total, solid: p.solid })
                     : t('lib.locked')}
                   {page ? `, ${t('player.book', { n: page })}` : ''}
-                </span>
+                </small>
               </span>
-              <span className="chev" aria-hidden />
+              <Icon name="chevron-down" />
             </button>
             {open === stage && (
               <div className="stage-body">
@@ -83,6 +81,7 @@ export function Library({ onPractice }: { onPractice: (plan: PlanItem[]) => void
                             <LimbGrid exercise={ex} />
                             <div className="actions">
                               <button className="btn" onClick={() => togglePin(ex)}>
+                                <Icon name="pin" />
                                 {c?.pinned ? t('lib.unpin') : t('lib.pin')}
                               </button>
                               <button
@@ -91,6 +90,7 @@ export function Library({ onPractice }: { onPractice: (plan: PlanItem[]) => void
                                   onPractice([{ exerciseId: ex.id, mode: c ? 'review' : 'new', bpm: c?.bpm ?? ex.startBpm }])
                                 }
                               >
+                                <Icon name="play" />
                                 {t('lib.practice')}
                               </button>
                             </div>

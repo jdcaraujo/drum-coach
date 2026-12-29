@@ -16,8 +16,9 @@ Goal: limb independence, rudiments (paradiddles etc.) and timing accuracy, built
   PDF. Exercises show "cf. p. N" book references. Never transcribe or commit the book (copyrighted).
 - **Learning design**: FSRS spaced repetition (`ts-fsrs`) + per-exercise tempo ladder, interleaved sessions,
   gap-click (internal clock), from-memory recall, stage gating (unlock-all switch in Settings).
-- **Look** (2026-12-28): follows Ask Orca (`tools/ask/public/ask.css` in the `octavia` repo): Inter, light/dark by system,
-  cyan only on the one action in the floating glass bar. In the pattern, right is solid, left is a ring, accents are bigger.
+- **Look** (2026-12-29): follows Beckon (Daniel's phone page, once "Ask Orca": `tools/ask/public/ask.css` in the `octavia` repo).
+  The rules are at the top of `src/index.css`. In the pattern, right is solid, left is a ring, accents are bigger; the light
+  around the box beats with the click and goes out in a silent bar. The pattern must not move between Start, Stop and the answer.
 - **UI copy** always in EN + PT (`src/i18n/en.ts`, `pt.ts`).
 
 ## Improving from real usage

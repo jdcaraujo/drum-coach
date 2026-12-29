@@ -2,6 +2,7 @@ import type { I18nKey } from './en'
 
 export const pt: Record<I18nKey, string> = {
   'app.name': 'Drum Coach',
+  'nav.back': 'Voltar',
   'nav.today': 'Hoje',
   'nav.library': 'Biblioteca',
   'nav.stats': 'Progresso',
@@ -57,16 +58,13 @@ export const pt: Record<I18nKey, string> = {
   'mode.gap.hint': 'O clique desaparece um compasso sim, outro não. Mantém tu o tempo.',
   'mode.recall.hint': 'Toca só a partir do nome e depois revela para confirmar.',
 
-  'home.greeting': 'Prática de hoje',
+  'home.question': 'Quanto tempo tens\npara praticar hoje?',
   'home.minutes': '{n} min',
   'home.items': '{n} exercícios',
   'home.due': '{n} para rever',
   'home.new': '{n} novos',
-  'home.first': 'Primeiro:',
-  'home.length': 'Duração',
   'home.startFor': 'Começar {n} minutos',
   'home.streak': '{n} dias seguidos',
-  'home.noStreak': 'Começa hoje uma sequência',
   'home.stage': 'Etapa atual',
   'home.tip': 'Dica: alternar exercícios custa mais do que repetir um só, mas fixa melhor.',
 
@@ -111,7 +109,6 @@ export const pt: Record<I18nKey, string> = {
   'player.doneBody': '{n} exercícios em {m} min. Bom trabalho.',
   'player.home': 'Voltar a hoje',
 
-  'lib.title': 'Biblioteca',
   'lib.locked': 'Bloqueado',
   'lib.lockedHint': 'Abre quando 4 exercícios da etapa anterior saírem limpos a 70% do andamento objetivo.',
   'lib.cards': '{intro}/{total} iniciados, {solid} sólidos',
@@ -123,7 +120,6 @@ export const pt: Record<I18nKey, string> = {
   'lib.due': 'para rever',
   'lib.notStarted': 'por iniciar',
 
-  'stats.title': 'Progresso',
   'stats.streak': 'Dias seguidos',
   'stats.week': 'Minutos esta semana',
   'stats.total': 'Sessões no total',
@@ -134,8 +130,14 @@ export const pt: Record<I18nKey, string> = {
   'stats.tempos': 'Melhor andamento limpo vs objetivo',
   'stats.empty': 'Ainda nada — termina uma sessão para veres o progresso.',
 
-  'set.title': 'Definições',
+  'set.general': 'Geral',
+  'set.practice': 'Prática',
+  'set.microphone': 'Microfone',
   'set.language': 'Idioma',
+  'set.look': 'Aspeto',
+  'set.look.auto': 'Auto',
+  'set.look.light': 'Claro',
+  'set.look.dark': 'Escuro',
   'set.clickVolume': 'Volume do clique',
   'set.guide': 'Ouvir padrão por defeito',
   'set.mic': 'Tempo pelo micro por defeito',
