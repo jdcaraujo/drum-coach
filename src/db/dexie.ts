@@ -4,7 +4,6 @@ import type { CardRecord, ReviewRecord, SessionRecord } from '../model/card'
 import type { EventRecord } from '../telemetry'
 
 export interface Settings {
-  lang: 'en' | 'pt'
   clickVolume: number
   /** Play the pattern itself (synth drums) along with the click */
   guide: boolean
@@ -19,7 +18,6 @@ export interface Settings {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-  lang: navigator.language?.toLowerCase().startsWith('pt') ? 'pt' : 'en',
   clickVolume: 0.7,
   guide: false,
   micEnabled: false,

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useApp, exerciseTitle, exerciseSubtitle, stickingText } from '../state'
+import { useApp, exerciseTitle, exerciseSubtitle } from '../state'
 import { STAGES } from '../model/exercise'
 import type { Exercise } from '../model/exercise'
 import { newCard, isDue } from '../srs/scheduler'
@@ -9,7 +9,7 @@ import { LimbGrid } from './LimbGrid'
 import { track } from '../telemetry'
 
 export function Library({ onPractice }: { onPractice: (plan: PlanItem[]) => void }) {
-  const { t, settings, exercises, progress, cards, putCard } = useApp()
+  const { t, exercises, progress, cards, putCard } = useApp()
   const [open, setOpen] = useState<number | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
   const now = new Date()
@@ -62,7 +62,7 @@ export function Library({ onPractice }: { onPractice: (plan: PlanItem[]) => void
                           <span>
                             <strong>{exerciseTitle(ex, t)}</strong>
                             {sub && <span className="small muted"> + {sub}</span>}
-                            <span className="sticking small muted block">{stickingText(ex, settings.lang)}</span>
+                            <span className="sticking small muted block">{ex.label}</span>
                           </span>
                           <span className="small right">
                             {c?.pinned && <span className="block muted">{t('lib.pinned')}</span>}

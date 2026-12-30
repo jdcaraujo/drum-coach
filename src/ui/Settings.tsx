@@ -76,18 +76,6 @@ export function Settings() {
       <section className="group">
         <h2>{t('set.general')}</h2>
         <div className="row col">
-          <span>{t('set.language')}</span>
-          <Seg
-            label={t('set.language')}
-            value={settings.lang}
-            options={[
-              { value: 'en', label: 'English' },
-              { value: 'pt', label: 'Português' },
-            ]}
-            onChange={(lang) => updateSettings({ lang })}
-          />
-        </div>
-        <div className="row col">
           <span>{t('set.look')}</span>
           <Seg
             label={t('set.look')}

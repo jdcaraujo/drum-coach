@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useApp, exerciseTitle, stickingText } from '../state'
+import { useApp, exerciseTitle } from '../state'
 import { db } from '../db/dexie'
 import type { ReviewRecord, SessionRecord } from '../model/card'
 import { STAGES } from '../model/exercise'
@@ -7,7 +7,7 @@ import { exerciseById } from '../generators'
 import { minutesByWeek, streak, timingByDay } from './stats'
 
 export function Stats() {
-  const { t, cards, progress, version, settings } = useApp()
+  const { t, cards, progress, version } = useApp()
   const [reviews, setReviews] = useState<ReviewRecord[]>([])
   const [sessions, setSessions] = useState<SessionRecord[]>([])
   const [hover, setHover] = useState<string | null>(null)
@@ -19,7 +19,7 @@ export function Stats() {
 
   const weeks = minutesByWeek(reviews, 8)
   const timing = timingByDay(reviews)
-  const locale = settings.lang === 'pt' ? 'pt-PT' : 'en-GB'
+  const locale = 'en-GB'
   const fmtDay = (ms: number) => new Date(ms).toLocaleDateString(locale, { day: 'numeric', month: 'short' })
 
   const tempos = [...cards.values()]
@@ -98,7 +98,7 @@ export function Stats() {
             {tempos.map(({ c, ex }) => (
               <li key={c.id}>
                 <span className="small">
-                  {exerciseTitle(ex, t)} <span className="mono muted">{stickingText(ex, settings.lang)}</span>
+                  {exerciseTitle(ex, t)} <span className="mono muted">{ex.label}</span>
                 </span>
                 <div className="meter">
                   <div

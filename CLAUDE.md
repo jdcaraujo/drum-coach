@@ -26,7 +26,7 @@ Goal: limb independence, rudiments (paradiddles etc.) and timing accuracy, built
   queue and the unlocked stage, and asks the question again. In an export, a `rate` or `item_skip` event followed by `undo` was
   taken back (its review is gone), and a session can have two `session_end`: the last one counts.
 - **New versions** (2026-12-30): an open page offers "New version, Reload" on the home screen only (`src/ui/update.ts`), as Beckon does.
-- **UI copy** in English only (Daniel, 2026-12-30: "English is enough"). Don't write new Portuguese texts; `src/i18n/pt.ts` is from before.
+- **UI copy** in English only (Daniel, 2026-12-30: "English is enough"). They are in `src/i18n/en.ts`.
 
 ## Improving from real usage
 

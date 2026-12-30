@@ -7,7 +7,7 @@ import type { Exercise } from './model/exercise'
 import { allExercises } from './generators'
 import { stageProgress, highestUnlocked } from './srs/gating'
 import type { StageProgress } from './srs/gating'
-import { translator } from './i18n'
+import { t } from './i18n'
 import { track } from './telemetry'
 import type { T } from './i18n'
 
@@ -112,12 +112,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setMaxUnlocked(r.maxUnlocked)
   }, [])
 
-  const t = useMemo(() => translator(settings.lang), [settings.lang])
-
-  useEffect(() => {
-    document.documentElement.lang = settings.lang
-  }, [settings.lang])
-
   const value: AppState = {
     ready,
     settings,
@@ -157,12 +151,4 @@ export function exerciseTitle(ex: Exercise, t: T): string {
 
 export function exerciseSubtitle(ex: Exercise, t: T): string | null {
   return ex.voiceKey ? t(ex.voiceKey as Parameters<T>[0]) : null
-}
-
-const PT_LIMBS: Record<string, string> = { RH: 'MD', LH: 'ME', RF: 'PD', LF: 'PE', H: 'M', F: 'P' }
-
-/** The sticking as written. In Portuguese, R/L become D/E and the limb names match the row labels. */
-export function stickingText(ex: Exercise, lang: Settings['lang']): string {
-  if (lang !== 'pt') return ex.label
-  return ex.label.replace(/\b(?:[RL]?[HF]|[RL]+)\b/g, (w) => PT_LIMBS[w] ?? w.replace(/R/g, 'D').replace(/L/g, 'E'))
 }

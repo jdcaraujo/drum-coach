@@ -11,7 +11,7 @@ says he has dropped a new export. Read `CLAUDE.md` first: the "Improving from re
 - List the folder with the Google Drive connector. An export is new when it isn't in `exports/` here yet
   (gitignored: practice data never goes into git).
 - Nothing new: if the last export in `exports/` is more than 7 days old, post one short reminder ("Export from
-  Settings → Export data and save it to the Drum Coach exports folder"), in EN and PT. Otherwise stay quiet. Stop.
+  Settings → Export data and save it to the Drum Coach exports folder"). Otherwise stay quiet. Stop.
 
 ## 2. Analyse
 
@@ -36,7 +36,7 @@ Post in the bot's chat:
 
 ## 4. Build what Daniel approves
 
-- `git pull`, make the changes, keep UI copy in EN and PT (`src/i18n/en.ts`, `pt.ts`), add or update tests.
+- `git pull`, make the changes, keep UI copy in `src/i18n/en.ts` (English only), add or update tests.
 - `npm test` and `npm run build` must pass. Then commit and push to `main`: that deploys to GitHub Pages.
 - Add a dated line to "Changelog of usage-driven changes" in CLAUDE.md (export date, what it showed, what changed)
   and update "Open questions / ideas". Commit that with the change.

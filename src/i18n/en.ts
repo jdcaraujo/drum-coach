@@ -138,7 +138,6 @@ export const en = {
   'set.general': 'General',
   'set.practice': 'Practice',
   'set.microphone': 'Microphone',
-  'set.language': 'Language',
   'set.look': 'Appearance',
   'set.look.auto': 'Auto',
   'set.look.light': 'Light',

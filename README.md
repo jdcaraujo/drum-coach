@@ -27,4 +27,4 @@ BASE=/drum-coach/ npm run build
 - `src/generators/` — exercise families (rudiments, melodic, two-part, 4-way, ride ostinato)
 - `src/srs/` — FSRS + tempo ladder (`scheduler.ts`), daily planner, stage gating
 - `src/audio/` — look-ahead metronome, mic onset detection (`public/onset-processor.js`), calibration, timing analysis
-- `src/ui/` — screens; `src/i18n/` — EN + PT strings
+- `src/ui/` — screens; `src/i18n/` — the texts, English only

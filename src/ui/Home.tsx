@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Tab } from '../App'
-import { useApp, exerciseTitle, stickingText } from '../state'
+import { useApp, exerciseTitle } from '../state'
 import { db } from '../db/dexie'
 import { planSession } from '../srs/planner'
 import { isDue } from '../srs/scheduler'
@@ -78,7 +78,7 @@ export function Home({ onStart, onOpen }: { onStart: (plan: PlanItem[]) => void;
                 <ModeTile mode={p.mode} label={t(`mode.${p.mode}` as Parameters<typeof t>[0])} />
                 <span className="what">
                   <b>{exerciseTitle(ex, t)}</b>
-                  <small>{stickingText(ex, settings.lang)}</small>
+                  <small>{ex.label}</small>
                 </span>
                 <span className="num">
                   {p.bpm} {t('player.bpm')}

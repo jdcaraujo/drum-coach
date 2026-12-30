@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { useApp, getAudio, exerciseTitle, exerciseSubtitle, stickingText } from '../state'
+import { useApp, getAudio, exerciseTitle, exerciseSubtitle } from '../state'
 import type { RatedBefore } from '../state'
 import { db } from '../db/dexie'
 import { exerciseById } from '../generators'
@@ -571,7 +571,7 @@ export function SessionPlayer({ plan, source, onExit }: Props) {
           <LimbGrid exercise={ex} active={pos.index} split={split} />
         )}
         <p className="grid-note">
-          <span className="sticking">{hidden ? '' : stickingText(ex, settings.lang)}</span>
+          <span className="sticking">{hidden ? '' : ex.label}</span>
           <span>
             {pos.muted
               ? t('player.silent')
