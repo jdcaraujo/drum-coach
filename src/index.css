@@ -594,6 +594,17 @@ option {
 .undo button {
   flex: none;
 }
+.ex-head.under {
+  position: relative;
+}
+.ex-head.under p {
+  visibility: hidden;
+}
+.ex-head .undo {
+  position: absolute;
+  inset: auto 0 2px;
+  margin: 0;
+}
 .list-head {
   display: flex;
   align-items: center;

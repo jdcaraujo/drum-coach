@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useApp, getAudio, exerciseTitle, exerciseSubtitle, stickingText } from '../state'
 import type { RatedBefore } from '../state'
 import { db } from '../db/dexie'
@@ -111,6 +111,18 @@ export function SessionPlayer({ plan, source, onExit }: Props) {
     addEventListener('resize', onResize)
     return () => removeEventListener('resize', onResize)
   }, [])
+
+  // A tall pattern leaves no room for the Undo line above the box: it goes over the hint instead, and nothing moves
+  const screen = useRef<HTMLDivElement>(null)
+  const [tight, setTight] = useState(false)
+  useLayoutEffect(() => {
+    const box = screen.current?.querySelector('.composer')
+    const above = screen.current?.querySelector('.toggles')
+    if (!upright || !box || !above) return setTight(false)
+    // From the end of the page, where he has scrolled to doesn't matter
+    const free = Math.min(innerHeight, screen.current!.offsetHeight) - 76 - (above.getBoundingClientRect().bottom + scrollY)
+    setTight(free < 72)
+  }, [idx, phase, upright, last])
 
   const item = queue[idx]
   const ex = item ? exerciseById(item.exerciseId)! : null
@@ -521,7 +533,7 @@ export function SessionPlayer({ plan, source, onExit }: Props) {
   const modeHint = t(`mode.${item.mode}.hint` as Parameters<typeof t>[0])
 
   return (
-    <div className={`screen player phase-${phase}`}>
+    <div className={`screen player phase-${phase}`} ref={screen}>
       <header className="top">
         <button className="round" onClick={endSession} aria-label={t('player.end')}>
           <Icon name="x" />
@@ -540,7 +552,8 @@ export function SessionPlayer({ plan, source, onExit }: Props) {
         )}
       </header>
 
-      <section className="ex-head" key={`head-${idx}`}>
+      <section className={`ex-head ${undoLine && tight && phase === 'ready' ? 'under' : ''}`} key={`head-${idx}`}>
+        {phase === 'ready' && tight && undoLine}
         {subtitle && <p>+ {subtitle}</p>}
         <p className="muted">{modeHint}</p>
       </section>
@@ -630,7 +643,7 @@ export function SessionPlayer({ plan, source, onExit }: Props) {
       )}
 
       <footer className="dock">
-        {phase === 'ready' && undoLine}
+        {phase === 'ready' && !tight && undoLine}
         {phase === 'rate' ? (
           <div className="box ask">
             <h2>{t('player.rateAt', { n: ratedPreview })}</h2>
