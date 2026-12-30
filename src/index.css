@@ -1,9 +1,9 @@
 /*
  * Look: Beckon (tools/ask in the octavia repo; "Ask Orca" until 2026-12-29). Subtle and sleek: a grey bar with round buttons, a panel with
  * round shoulders under it, plain lists straight on the panel, and one box at the bottom, by his thumb.
- * Rules: azure only on the one action, the choice made and a switch that is on. A hue only on a practice kind's icon. Soft fills.
+ * Rules: orchid (his choice, 2026-12-30: each of his apps has its own colour and sea animal) only on the one action, the choice made and a switch that is on. A hue only on a practice kind's icon. Soft fills.
  * Sizes 26 for the question, then 17/16/15/14; the tempo is 40, to be read from the drum stool. Touch targets of 44px, 52px in a session (he holds sticks). Motion under 300 ms,
- * but for the pad's hello. The light around the box beats with the click.
+ * but for the octopus's hello. The light around the box beats with the click.
  * In the pattern, right is solid, left is a ring, and an accent is a bigger note.
  */
 :root {
@@ -15,15 +15,14 @@
   --text: #18181b;
   --muted: #5a5a63;
   --danger: #b91c1c;
-  --accent: #0071bd;
+  --accent: #a21f8f;
   --on-accent: #fff;
   --fill: rgba(24, 24, 27, 0.05);
   --line: rgba(24, 24, 27, 0.09);
   --rest: rgba(24, 24, 27, 0.22);
   --shadow: 0 0 0 1px rgba(24, 24, 27, 0.05), 0 1px 2px rgba(24, 24, 27, 0.04), 0 8px 24px rgba(24, 24, 27, 0.05);
-  --sea: #1590de;
-  --sea-low: #005fa6;
-  --belly: #fff;
+  --orchid: #e149c8;
+  --orchid-low: #9e1a8c;
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
@@ -34,15 +33,14 @@
   --text: #ededef;
   --muted: #a1a1aa;
   --danger: #fca5a5;
-  --accent: #4cc2ff;
+  --accent: #ee7fd6;
   --on-accent: #0f0f10;
   --fill: rgba(255, 255, 255, 0.07);
   --line: rgba(255, 255, 255, 0.09);
   --rest: rgba(255, 255, 255, 0.24);
   --shadow: 0 0 0 1px rgba(255, 255, 255, 0.07);
-  --sea: #7ad4ff;
-  --sea-low: #1c93dc;
-  --belly: #12466c; /* the sticks are light here */
+  --orchid: #f79be0;
+  --orchid-low: #d633be;
 }
 
 * {
@@ -498,41 +496,25 @@ option {
   letter-spacing: -0.025em;
   white-space: pre-line;
 }
-.pad {
-  width: 104px;
-  height: 80px;
+.octopus {
+  width: 116px;
+  height: 108px;
   overflow: visible;
 }
-#sea stop {
-  stop-color: var(--sea);
+#orchid stop {
+  stop-color: var(--orchid);
 }
-#sea stop + stop {
-  stop-color: var(--sea-low);
+#orchid stop + stop {
+  stop-color: var(--orchid-low);
 }
-.pad-side {
-  fill: var(--sea-low);
+.octopus .body {
+  fill: url(#orchid);
+  stroke: url(#orchid);
+  stroke-width: 6;
+  stroke-linejoin: round;
 }
-.pad-rim {
-  fill: url(#sea);
-}
-.pad-skin {
-  fill: var(--belly);
-}
-.stick path {
-  fill: none;
-  stroke: var(--text);
-  stroke-width: 4;
-  stroke-linecap: round;
-}
-.stick circle {
-  fill: var(--text);
-}
-/* Each stick turns in the hand that holds it */
-.stick-L {
-  transform-origin: 10px 14px;
-}
-.stick-R {
-  transform-origin: 110px 14px;
+.octopus .eyes {
+  fill: var(--page);
 }
 .list-head {
   display: flex;
@@ -759,7 +741,7 @@ option {
   border-radius: 40px;
   opacity: 0;
   filter: blur(16px);
-  background: linear-gradient(90deg, #4cc2ff, #0083dd 30%, #6366f1 52%, #2563eb 72%, #62d0ff);
+  background: linear-gradient(90deg, #ffaaec, #d633be 30%, #8b5cf6 52%, #b829a3 72%, #ee7fd6);
   will-change: opacity;
   pointer-events: none;
 }

@@ -145,7 +145,7 @@ const MODE: Record<Mode, [IconName, number]> = {
   warmup: ['flame', 55],
   review: ['rotate-cw', 250],
   new: ['sparkles', 150],
-  gap: ['volume-x', 340],
+  gap: ['volume-x', 200],
   recall: ['brain', 300],
 }
 

@@ -8,7 +8,7 @@ import type { PlanItem } from '../srs/planner'
 import { exerciseById } from '../generators'
 import { STAGES } from '../model/exercise'
 import { Icon, ModeTile } from './Icon'
-import { Pad } from './Pad'
+import { Octopus } from './Octopus'
 import { Seg } from './Seg'
 import { streak } from './stats'
 
@@ -56,7 +56,7 @@ export function Home({ onStart, onOpen }: { onStart: (plan: PlanItem[]) => void;
       </header>
 
       <section className="hello">
-        <Pad />
+        <Octopus />
         <h1>{t('home.question')}</h1>
       </section>
 

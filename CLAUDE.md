@@ -17,7 +17,10 @@ Goal: limb independence, rudiments (paradiddles etc.) and timing accuracy, built
 - **Learning design**: FSRS spaced repetition (`ts-fsrs`) + per-exercise tempo ladder, interleaved sessions,
   gap-click (internal clock), from-memory recall, stage gating (unlock-all switch in Settings).
 - **Look** (2026-12-29): follows Beckon (Daniel's phone page, once "Ask Orca": `tools/ask/public/ask.css` in the `octavia` repo).
-  The rules are at the top of `src/index.css`. In the pattern, right is solid, left is a ring, accents are bigger; the light
+  The rules are at the top of `src/index.css`. Its own
+  colour is orchid and its animal an octopus (2026-12-30; Beckon is an azure orca, Tide an orange manta): eight arms, one per
+  stroke of the paradiddle it plays when the app opens (`src/ui/octopus-shape.ts`). The icons are drawn from `public/icon.svg`;
+  after a change give them new names, or Android keeps the old one. In the pattern, right is solid, left is a ring, accents are bigger; the light
   around the box beats with the click and goes out in a silent bar. The pattern must not move between Start, Stop and the answer.
 - **UI copy** always in EN + PT (`src/i18n/en.ts`, `pt.ts`).
 

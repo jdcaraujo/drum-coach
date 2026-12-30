@@ -14,7 +14,7 @@ import { HANDS, limbsUsed } from '../model/exercise'
 import { Icon, ModeTile } from './Icon'
 import { LimbGrid } from './LimbGrid'
 import { still } from './motion'
-import { Pad } from './Pad'
+import { Octopus } from './Octopus'
 import { TimingStrip } from './TimingStrip'
 
 type Phase = 'ready' | 'playing' | 'rate' | 'done'
@@ -395,7 +395,7 @@ export function SessionPlayer({ plan, source, onExit }: Props) {
       <div className="screen done-screen">
         <header className="top" />
         <section className="hello">
-          <Pad />
+          <Octopus />
           <h1>{t('player.done')}</h1>
           <p className="muted">{t('player.doneBody', { n: done, m: minutes })}</p>
         </section>
