@@ -11,12 +11,15 @@ import { Icon, ModeTile } from './Icon'
 import { Octopus } from './Octopus'
 import { Seg } from './Seg'
 import { streak } from './stats'
+import { useNewVersion } from './update'
+import { track } from '../telemetry'
 
 const LENGTHS = [10, 20, 30]
 
 export function Home({ onStart, onOpen }: { onStart: (plan: PlanItem[]) => void; onOpen: (tab: Tab) => void }) {
   const { t, settings, updateSettings, cards, exercises, unlocked, version } = useApp()
   const [minutes, setMinutes] = useState(settings.sessionMinutes)
+  const newVersion = useNewVersion()
   const [streakDays, setStreakDays] = useState(0)
 
   useEffect(() => {
@@ -56,7 +59,7 @@ export function Home({ onStart, onOpen }: { onStart: (plan: PlanItem[]) => void;
       </header>
 
       <section className="hello">
-        <Octopus />
+        <Octopus cue={newVersion} />
         <h1>{t('home.question')}</h1>
       </section>
 
@@ -90,6 +93,21 @@ export function Home({ onStart, onOpen }: { onStart: (plan: PlanItem[]) => void;
       </section>
 
       <footer className="dock">
+        <div role="status">
+          {newVersion && (
+            <div className="box update">
+              <span>{t('update.new')}</span>
+              <button
+                onClick={() => {
+                  track('update')
+                  location.reload()
+                }}
+              >
+                {t('update.reload')}
+              </button>
+            </div>
+          )}
+        </div>
         <div className="box composer">
           <Seg
             label={t('home.question')}

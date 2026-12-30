@@ -6,6 +6,7 @@ import type { CalibrationMethod } from '../audio/calibration'
 import { track, deviceInfo, BUILD } from '../telemetry'
 import { Icon } from './Icon'
 import type { IconName } from './Icon'
+import { Confirm } from './Confirm'
 import { MicTest } from './MicTest'
 import { Seg } from './Seg'
 import { getLook, setLook } from './theme'
@@ -22,6 +23,7 @@ export function Settings() {
   const [calState, setCalState] = useState<{ method: CalibrationMethod; progress: number } | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [look, setLookState] = useState(getLook)
+  const [backup, setBackup] = useState<File | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
   async function runCalibration(method: CalibrationMethod) {
@@ -222,11 +224,26 @@ export function Settings() {
             type="file"
             accept="application/json"
             hidden
-            onChange={(e) => e.target.files?.[0] && doImport(e.target.files[0])}
+            onChange={(e) => {
+              setBackup(e.target.files?.[0] ?? null)
+              e.target.value = '' // so the same file can be chosen again
+            }}
           />
         </div>
       </section>
 
+      {backup && (
+        <Confirm
+          title={t('set.importSure')}
+          text={t('set.importSureText')}
+          yes={t('set.importYes')}
+          onNo={() => setBackup(null)}
+          onYes={() => {
+            setBackup(null)
+            doImport(backup)
+          }}
+        />
+      )}
       {message && <p className="notice" role="status">{message}</p>}
       <p className="aside">{t('set.about')}</p>
     </>

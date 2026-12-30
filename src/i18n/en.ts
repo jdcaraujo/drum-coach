@@ -1,6 +1,9 @@
 export const en = {
   'app.name': 'Drum Coach',
   'nav.back': 'Back',
+  'update.new': 'New version',
+  'update.reload': 'Reload',
+  'confirm.cancel': 'Cancel',
   'nav.today': 'Today',
   'nav.library': 'Library',
   'nav.stats': 'Progress',
@@ -105,6 +108,7 @@ export const en = {
   'player.book': 'cf. book p. {n}',
   'player.done': 'Session complete',
   'player.doneBody': '{n} exercises in {m} min. Nice work.',
+  'player.doneOne': '1 exercise in {m} min. Nice work.',
   'player.home': 'Back to today',
 
   'lib.locked': 'Locked',
@@ -164,6 +168,9 @@ export const en = {
   'set.export': 'Export data',
   'set.exportHint': 'Includes a log of how you use the app (stays on your phone until you export it), so it can be improved.',
   'set.import': 'Import data',
+  'set.importSure': 'Replace what’s on this phone?',
+  'set.importSureText': 'The backup takes the place of all your practice history and settings here. This can’t be undone.',
+  'set.importYes': 'Replace',
   'set.imported': 'Backup restored.',
   'set.importFailed': 'Import failed: {msg}',
   'set.about': 'Exercises follow the progression of "4-Way Coordination" by Dahlgren & Fine; page references point to the book.',

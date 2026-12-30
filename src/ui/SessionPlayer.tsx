@@ -395,9 +395,9 @@ export function SessionPlayer({ plan, source, onExit }: Props) {
       <div className="screen done-screen">
         <header className="top" />
         <section className="hello">
-          <Octopus />
+          <Octopus cue />
           <h1>{t('player.done')}</h1>
-          <p className="muted">{t('player.doneBody', { n: done, m: minutes })}</p>
+          <p className="muted">{t(done === 1 ? 'player.doneOne' : 'player.doneBody', { n: done, m: minutes })}</p>
         </section>
         <footer className="dock">
           <button className="btn primary" onClick={onExit}>

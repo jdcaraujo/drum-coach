@@ -3,6 +3,9 @@ import type { I18nKey } from './en'
 export const pt: Record<I18nKey, string> = {
   'app.name': 'Drum Coach',
   'nav.back': 'Voltar',
+  'update.new': 'Nova versão',
+  'update.reload': 'Recarregar',
+  'confirm.cancel': 'Cancelar',
   'nav.today': 'Hoje',
   'nav.library': 'Biblioteca',
   'nav.stats': 'Progresso',
@@ -107,6 +110,7 @@ export const pt: Record<I18nKey, string> = {
   'player.book': 'cf. livro p. {n}',
   'player.done': 'Sessão concluída',
   'player.doneBody': '{n} exercícios em {m} min. Bom trabalho.',
+  'player.doneOne': '1 exercício em {m} min. Bom trabalho.',
   'player.home': 'Voltar a hoje',
 
   'lib.locked': 'Bloqueado',
@@ -166,6 +170,9 @@ export const pt: Record<I18nKey, string> = {
   'set.export': 'Exportar dados',
   'set.exportHint': 'Inclui um registo de como usas a app (fica no telemóvel até exportares), para a podermos melhorar.',
   'set.import': 'Importar dados',
+  'set.importSure': 'Substituir o que está neste telemóvel?',
+  'set.importSureText': 'A cópia fica no lugar de todo o teu histórico de prática e das definições. Não dá para voltar atrás.',
+  'set.importYes': 'Substituir',
   'set.imported': 'Cópia restaurada.',
   'set.importFailed': 'Falhou a importação: {msg}',
   'set.about': 'Os exercícios seguem a progressão de "4-Way Coordination" de Dahlgren & Fine; as referências de página apontam para o livro.',

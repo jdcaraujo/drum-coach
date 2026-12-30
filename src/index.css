@@ -440,6 +440,48 @@ option {
   height: 19px;
 }
 
+/* A question before something that can't be undone */
+.sheet {
+  width: 100%;
+  max-width: 640px;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 24px 24px 0 0;
+  background: var(--surface);
+  color: inherit;
+  box-shadow: var(--shadow);
+  animation: sheet 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.sheet::backdrop {
+  background: rgba(10, 10, 12, 0.36);
+}
+.sheet > div {
+  padding: 24px 20px max(20px, env(safe-area-inset-bottom));
+}
+.sheet h1 {
+  margin-bottom: 8px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.sheet .actions {
+  margin-top: 20px;
+}
+.sheet .btn {
+  flex: 1;
+  border-radius: 22px;
+}
+.btn.danger {
+  background: var(--danger);
+  color: var(--page);
+}
+@keyframes sheet {
+  from {
+    transform: translateY(100%);
+  }
+}
+
 /* The box at the bottom, by his thumb */
 .dock {
   position: sticky;
@@ -515,6 +557,22 @@ option {
 }
 .octopus .eyes {
   fill: var(--page);
+}
+.update {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  margin-bottom: 8px;
+  padding: 0 6px 0 18px;
+  font-size: 15px;
+  animation: rise 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.update button {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  font-weight: 500;
 }
 .list-head {
   display: flex;
@@ -892,6 +950,17 @@ option {
   padding: 8px 0;
   text-align: left;
 }
+.stage-head > *,
+.ex-row > * {
+  transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.stage-head:active .tile {
+  transform: scale(0.9);
+}
+.stage-head:active .what,
+.ex-row:active > :first-child {
+  transform: translateX(2px);
+}
 .ex-row .small {
   font-size: 14px;
 }
@@ -929,6 +998,9 @@ option {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 16px;
+}
+.figures + p {
+  margin-top: 24px;
 }
 .figures div {
   display: flex;
@@ -1121,7 +1193,7 @@ option {
 
 @media (hover: hover) {
   .round:hover,
-  .btn:not(.primary, :disabled):hover,
+  .btn:not(.primary, .danger, :disabled):hover,
   .rate:hover {
     background: color-mix(in srgb, var(--text) 12%, transparent);
   }

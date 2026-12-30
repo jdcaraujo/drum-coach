@@ -15,6 +15,7 @@ export type EventType =
   | 'setting_change'
   | 'calibration'
   | 'pin'
+  | 'update'
   | 'stage_open'
   | 'exercise_open'
   | 'session_start'

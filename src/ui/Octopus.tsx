@@ -6,21 +6,25 @@ let greeted = false
 
 /**
  * The octopus, Drum Coach's logo (2026-12-30: Daniel's apps have sea animals, each in its own colour). It plays one paradiddle when the
- * app opens, each of its eight arms one stroke, as Beckon's orca swims: a hello, and nothing waits for it.
+ * app opens, each of its eight arms one stroke, as Beckon's orca swims: a hello, and nothing waits for it. With `cue` it plays again: a
+ * session is done, or there is a new version.
  */
-export function Octopus() {
+export function Octopus({ cue = false }: { cue?: boolean }) {
   const ref = useRef<SVGSVGElement>(null)
+  const run = useRef(0)
   useEffect(() => {
-    if (greeted || still()) return
+    if ((greeted && !cue) || still()) return
     greeted = true
     const arms = NOTES.map((n) => ref.current!.querySelector(`[data-arm="${n.side}:${n.arm}"]`)!)
+    const mine = ++run.current
     const began = performance.now()
     requestAnimationFrame(function frame(now) {
+      if (mine !== run.current) return
       const t = now - began
       NOTES.forEach((n, i) => arms[i].setAttribute('d', armPath(ARMS[n.arm], n.side, t < PLAY_MS ? lift(n, t) : 0)))
       if (t < PLAY_MS) requestAnimationFrame(frame)
     })
-  }, [])
+  }, [cue])
   return (
     <svg className="octopus" viewBox="-235 -225 470 440" ref={ref} aria-hidden>
       <defs>
