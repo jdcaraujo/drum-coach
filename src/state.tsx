@@ -11,12 +11,23 @@ import { translator } from './i18n'
 import { track } from './telemetry'
 import type { T } from './i18n'
 
+/** What a rating changed, as it was before */
+export interface RatedBefore {
+  cardId: string
+  /** Undefined: the rating started this exercise */
+  card: CardRecord | undefined
+  reviewId: number
+  maxUnlocked: number
+}
+
 interface AppState {
   ready: boolean
   settings: Settings
   updateSettings: (patch: Partial<Settings>) => Promise<void>
   cards: Map<string, CardRecord>
   putCard: (c: CardRecord) => Promise<void>
+  maxUnlocked: number
+  undoReview: (r: RatedBefore) => Promise<void>
   exercises: Exercise[]
   progress: StageProgress[]
   unlocked: number
@@ -85,6 +96,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setCards((prev) => new Map(prev).set(c.id, c))
   }, [])
 
+  const undoReview = useCallback(async (r: RatedBefore) => {
+    await db.transaction('rw', [db.cards, db.reviews, db.kv], async () => {
+      await db.reviews.delete(r.reviewId)
+      if (r.card) await db.cards.put(r.card)
+      else await db.cards.delete(r.cardId)
+      await db.kv.put({ key: 'maxUnlocked', value: r.maxUnlocked })
+    })
+    setCards((prev) => {
+      const next = new Map(prev)
+      if (r.card) next.set(r.cardId, r.card)
+      else next.delete(r.cardId)
+      return next
+    })
+    setMaxUnlocked(r.maxUnlocked)
+  }, [])
+
   const t = useMemo(() => translator(settings.lang), [settings.lang])
 
   useEffect(() => {
@@ -97,6 +124,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     updateSettings,
     cards,
     putCard,
+    maxUnlocked,
+    undoReview,
     exercises,
     progress,
     unlocked,

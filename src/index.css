@@ -558,7 +558,8 @@ option {
 .octopus .eyes {
   fill: var(--page);
 }
-.update {
+.update,
+.undo {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -568,11 +569,30 @@ option {
   font-size: 15px;
   animation: rise 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.update button {
+.update button,
+.undo button {
   min-width: 44px;
   height: 44px;
   padding: 0 12px;
   font-weight: 500;
+}
+.undo {
+  gap: 12px;
+  min-height: 56px;
+}
+.undo span {
+  min-width: 0;
+}
+.undo b,
+.undo small {
+  display: block;
+  overflow: hidden;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.undo button {
+  flex: none;
 }
 .list-head {
   display: flex;
@@ -775,17 +795,12 @@ option {
 .hidden-grid .btn {
   color: var(--text);
 }
-.last,
 .toggles {
   padding: 0 4px;
 }
 .toggles .btn {
   flex: 1 1 auto;
   padding: 0 12px;
-}
-.last {
-  font-size: 14px;
-  color: var(--muted);
 }
 .halo {
   position: relative;
@@ -1242,8 +1257,18 @@ option {
     top: 8px;
     right: calc(max(12px, 50vw - 438px) + 52px);
   }
-  .last {
-    display: none;
+  /* In the box, left of the tempo, so that the pattern keeps its height */
+  .player .undo {
+    position: absolute;
+    z-index: 1;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: 68px;
+    max-width: 260px;
+    min-height: 64px;
+    margin: 0;
+    padding: 0 0 0 8px;
+    background: none;
+    box-shadow: none;
   }
   .ask {
     flex-flow: row wrap;

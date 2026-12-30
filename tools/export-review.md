@@ -23,6 +23,8 @@ says he has dropped a new export. Read `CLAUDE.md` first: the "Improving from re
   tempo planned vs played vs stop, ratings, FSRS state, gating and stage progress, mic hit rate per step and per bar,
   offsets, onset levels, calibration events, errors.
 - Check the "Open questions / ideas" in CLAUDE.md: say which ones this export answers.
+- An `undo` event takes back the `rate` or `item_skip` before it: don't count that one. If a session has two `session_end`,
+  the last one counts.
 - Be honest about what the data can't show (too few sessions, mic unreliable, a field missing).
 
 ## 3. Report and propose

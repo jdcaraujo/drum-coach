@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useApp, getAudio, exerciseTitle, exerciseSubtitle, stickingText } from '../state'
+import type { RatedBefore } from '../state'
 import { db } from '../db/dexie'
 import { exerciseById } from '../generators'
 import { Metronome } from '../audio/metronome'
@@ -19,6 +20,37 @@ import { TimingStrip } from './TimingStrip'
 
 type Phase = 'ready' | 'playing' | 'rate' | 'done'
 
+interface Attempt {
+  readyAt: number
+  startAt: number
+  stopAt: number
+  startBpm: number
+  playedSec: number
+  loops: number
+  bpmChanges: BpmChange[]
+  /** Only after Undo: how long it took the first time */
+  durationSec: number | null
+  latencySource: 'calibrated' | 'device'
+}
+
+/** The last answer or skip, and everything Undo needs to put back */
+interface Last {
+  title: string
+  exerciseId: string
+  idx: number
+  queue: PlanItem[]
+  done: number
+  bpm: number
+  revealed: boolean
+  timing: TimingSummary | null
+  live: number[]
+  attempt: Attempt
+  /** Not there after a skip, which changes no data */
+  before?: RatedBefore
+  rating?: RatingName
+  nextBpm?: number
+}
+
 const RATINGS: RatingName[] = ['again', 'hard', 'good', 'easy']
 
 interface Props {
@@ -29,7 +61,7 @@ interface Props {
 }
 
 export function SessionPlayer({ plan, source, onExit }: Props) {
-  const { t, settings, cards, putCard, refresh } = useApp()
+  const { t, settings, cards, putCard, maxUnlocked, undoReview, refresh } = useApp()
   const [queue, setQueue] = useState<PlanItem[]>(plan)
   const [idx, setIdx] = useState(0)
   const [phase, setPhase] = useState<Phase>('ready')
@@ -46,7 +78,7 @@ export function SessionPlayer({ plan, source, onExit }: Props) {
   const [pos, setPos] = useState({ n: -1, index: -1, muted: false })
   const [live, setLive] = useState<number[]>([])
   const [timing, setTiming] = useState<TimingSummary | null>(null)
-  const [lastResult, setLastResult] = useState<{ title: string; bpm: number } | null>(null)
+  const [last, setLast] = useState<Last | null>(null)
   const [done, setDone] = useState(0)
 
   const metro = useRef<Metronome | null>(null)
@@ -54,15 +86,16 @@ export function SessionPlayer({ plan, source, onExit }: Props) {
   const onsets = useRef<number[]>([])
   const onsetLevels = useRef<number[]>([])
   // Per-attempt facts for the review record and usage log
-  const attempt = useRef({
+  const attempt = useRef<Attempt>({
     readyAt: Date.now(),
     startAt: 0,
     stopAt: 0,
     startBpm: 0,
     playedSec: 0,
     loops: 0,
-    bpmChanges: [] as BpmChange[],
-    latencySource: 'device' as 'calibrated' | 'device',
+    bpmChanges: [],
+    durationSec: null,
+    latencySource: 'device',
   })
   const latency = useRef(0)
   const raf = useRef(0)
@@ -97,6 +130,9 @@ export function SessionPlayer({ plan, source, onExit }: Props) {
   }, [beat, lit])
 
   const created = useRef(false)
+  const restoring = useRef(false)
+  const saving = useRef(false)
+  const movedAt = useRef(0)
 
   useEffect(() => {
     // Guard against React StrictMode running this twice in development
@@ -126,6 +162,11 @@ export function SessionPlayer({ plan, source, onExit }: Props) {
 
   // A fresh attempt starts whenever a new exercise comes up
   useEffect(() => {
+    // Undo went back to it: it keeps the attempt it had
+    if (restoring.current) {
+      restoring.current = false
+      return
+    }
     // The first item is logged once the session id exists
     if (idx > 0) logItemReady(idx)
   }, [idx])
@@ -133,7 +174,7 @@ export function SessionPlayer({ plan, source, onExit }: Props) {
   function logItemReady(i: number) {
     const it = queue[i]
     if (!it) return
-    attempt.current = { ...attempt.current, readyAt: Date.now(), bpmChanges: [], playedSec: 0, loops: 0 }
+    attempt.current = { ...attempt.current, readyAt: Date.now(), bpmChanges: [], playedSec: 0, loops: 0, durationSec: null }
     track(
       'item_ready',
       { index: i, mode: it.mode, plannedBpm: it.bpm, cardRating: cards.get(it.exerciseId)?.lastRating ?? null },
@@ -166,6 +207,8 @@ export function SessionPlayer({ plan, source, onExit }: Props) {
       settings.latencyMs ?? Math.round(((ctx.outputLatency || 0) + (ctx.baseLatency || 0)) * 1000)
     attempt.current.latencySource = settings.latencyMs !== null ? 'calibrated' : 'device'
     attempt.current.startAt = Date.now()
+    attempt.current.durationSec = null
+    setLast(null)
     attempt.current.startBpm = bpm
     onsets.current = []
     onsetLevels.current = []
@@ -305,48 +348,96 @@ export function SessionPlayer({ plan, source, onExit }: Props) {
   async function onRate(r: RatingName) {
     if (!ex || !item) return
     // The answers appear where Stop was: a double tap on Stop must not rate
-    if (Date.now() - attempt.current.stopAt < 500) return
-    const now = new Date()
-    const durationSec = Math.round(metro.current ? metro.current.ctx.currentTime - startedAt.current : 0)
-    const a = attempt.current
-    const ratedBpm = tempoPlayedLongest(a.startBpm, a.bpmChanges, a.playedSec)
-    // Warm-ups count too: a warm-up on an exercise you haven't started starts it
-    const updated = rate(card ?? newCard(ex, now), ex, r, ratedBpm, item.mode, now)
-    await putCard(updated)
-    setLastResult({ title: exerciseTitle(ex, t), bpm: updated.bpm })
-    // A breakdown comes back once more at the end of today's session
-    if (r === 'again' && item.mode !== 'warmup' && !requeued.current.has(ex.id)) {
-      requeued.current.add(ex.id)
-      setQueue((q) => [...q, { exerciseId: ex.id, mode: 'review', bpm: updated.bpm }])
+    if (saving.current || Date.now() - Math.max(attempt.current.stopAt, movedAt.current) < 500) return
+    saving.current = true
+    try {
+      const now = new Date()
+      const durationSec = attempt.current.durationSec ?? Math.round(metro.current ? metro.current.ctx.currentTime - startedAt.current : 0)
+      const a = attempt.current
+      const ratedBpm = tempoPlayedLongest(a.startBpm, a.bpmChanges, a.playedSec)
+      // Warm-ups count too: a warm-up on an exercise you haven't started starts it
+      const updated = rate(card ?? newCard(ex, now), ex, r, ratedBpm, item.mode, now)
+      await putCard(updated)
+      let nextQueue = queue
+      // A breakdown comes back once more at the end of today's session
+      if (r === 'again' && item.mode !== 'warmup' && !requeued.current.has(ex.id)) {
+        requeued.current.add(ex.id)
+        nextQueue = [...queue, { exerciseId: ex.id, mode: 'review', bpm: updated.bpm }]
+        setQueue(nextQueue)
+      }
+      const decideSec = Math.round((now.getTime() - a.stopAt) / 100) / 10
+      const reviewId = await db.reviews.add({
+        cardId: ex.id,
+        at: now.getTime(),
+        rating: r,
+        bpm: ratedBpm,
+        stopBpm: bpm,
+        mode: item.mode,
+        durationSec,
+        timing: timing ?? undefined,
+        sessionId: sessionId.current ?? undefined,
+        plannedBpm: item.bpm,
+        startBpm: a.startBpm,
+        bpmChanges: a.bpmChanges,
+        playedSec: a.playedSec,
+        loops: a.loops,
+        readySec: Math.round((a.startAt - a.readyAt) / 100) / 10,
+        decideSec,
+        guide: guide && !micOn,
+        mic: micOn,
+        revealed,
+        queueIndex: idx,
+      })
+      track('rate', { rating: r, bpm: ratedBpm, stopBpm: bpm, mode: item.mode, decideSec, requeued: r === 'again' && item.mode !== 'warmup' }, ex.id)
+      setLast({
+        ...here(),
+        rating: r,
+        nextBpm: updated.bpm,
+        attempt: { ...a, durationSec },
+        before: { cardId: ex.id, card, reviewId, maxUnlocked },
+      })
+      advance(done + 1, nextQueue)
+    } finally {
+      saving.current = false
     }
-    const decideSec = Math.round((now.getTime() - a.stopAt) / 100) / 10
-    await db.reviews.add({
-      cardId: ex.id,
-      at: now.getTime(),
-      rating: r,
-      bpm: ratedBpm,
-      stopBpm: bpm,
-      mode: item.mode,
-      durationSec,
-      timing: timing ?? undefined,
-      sessionId: sessionId.current ?? undefined,
-      plannedBpm: item.bpm,
-      startBpm: a.startBpm,
-      bpmChanges: a.bpmChanges,
-      playedSec: a.playedSec,
-      loops: a.loops,
-      readySec: Math.round((a.startAt - a.readyAt) / 100) / 10,
-      decideSec,
-      guide: guide && !micOn,
-      mic: micOn,
-      revealed,
-      queueIndex: idx,
-    })
-    track('rate', { rating: r, bpm: ratedBpm, stopBpm: bpm, mode: item.mode, decideSec, requeued: r === 'again' && item.mode !== 'warmup' }, ex.id)
-    advance(done + 1)
   }
 
-  function advance(doneCount: number) {
+  /** Where the session is now, for Undo to come back to */
+  function here() {
+    return { title: exerciseTitle(ex!, t), exerciseId: ex!.id, idx, queue, done, bpm, revealed, timing, live, attempt: { ...attempt.current } }
+  }
+
+  /** Takes back the last answer or skip. After an answer the question is there again; the pattern was already played. */
+  async function undo() {
+    // The line appears where the answers were: a double tap on one must not take it back
+    if (!last || saving.current || Date.now() - movedAt.current < 500) return
+    saving.current = true
+    try {
+      if (last.before) {
+        await undoReview(last.before)
+        if (last.queue.length < queue.length) requeued.current.delete(last.exerciseId)
+      }
+      track('undo', { what: last.before ? 'rate' : 'skip', rating: last.rating, index: last.idx }, last.exerciseId)
+      if (sessionId.current) db.sessions.update(sessionId.current, { itemsDone: last.done })
+      restoring.current = last.idx !== idx
+      attempt.current = last.attempt
+      setQueue(last.queue)
+      setIdx(last.idx)
+      setDone(last.done)
+      setBpm(last.bpm)
+      setRevealed(last.revealed)
+      setTiming(last.timing)
+      setLive(last.live)
+      setPhase(last.before ? 'rate' : 'ready')
+      setLast(null)
+      movedAt.current = Date.now()
+    } finally {
+      saving.current = false
+    }
+  }
+
+  function advance(doneCount: number, queue: PlanItem[]) {
+    movedAt.current = Date.now()
     setDone(doneCount)
     if (sessionId.current) db.sessions.update(sessionId.current, { itemsDone: doneCount, endedAt: Date.now() })
     const next = idx + 1
@@ -371,7 +462,8 @@ export function SessionPlayer({ plan, source, onExit }: Props) {
 
   function skip() {
     track('item_skip', { index: idx, mode: item?.mode, readySec: Math.round((Date.now() - attempt.current.readyAt) / 1000) }, item?.exerciseId)
-    advance(done)
+    setLast(here())
+    advance(done, queue)
   }
 
   function endSession() {
@@ -389,6 +481,16 @@ export function SessionPlayer({ plan, source, onExit }: Props) {
     onExit()
   }
 
+  const undoLine = last && (
+    <div className="box undo">
+      <span>
+        <b>{t(last.rating ? 'player.rated' : 'player.skipped', { title: last.title, rating: last.rating ? t(`player.${last.rating}`) : '' })}</b>
+        {last.nextBpm !== undefined && <small>{t('player.nextTempo', { n: last.nextBpm })}</small>}
+      </span>
+      <button onClick={undo}>{t('player.undo')}</button>
+    </div>
+  )
+
   if (phase === 'done' || !ex || !item) {
     const minutes = Math.max(1, Math.round((Date.now() - sessionStart.current) / 60000))
     return (
@@ -400,6 +502,7 @@ export function SessionPlayer({ plan, source, onExit }: Props) {
           <p className="muted">{t(done === 1 ? 'player.doneOne' : 'player.doneBody', { n: done, m: minutes })}</p>
         </section>
         <footer className="dock">
+          {undoLine}
           <button className="btn primary" onClick={onExit}>
             {t('player.home')}
           </button>
@@ -525,13 +628,9 @@ export function SessionPlayer({ plan, source, onExit }: Props) {
           </button>
         </div>
       )}
-      {phase === 'ready' && lastResult && idx > 0 && (
-        <p className="last">
-          {lastResult.title}. {t('player.nextTempo', { n: lastResult.bpm })}
-        </p>
-      )}
 
       <footer className="dock">
+        {phase === 'ready' && undoLine}
         {phase === 'rate' ? (
           <div className="box ask">
             <h2>{t('player.rateAt', { n: ratedPreview })}</h2>

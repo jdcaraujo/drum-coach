@@ -22,6 +22,9 @@ Goal: limb independence, rudiments (paradiddles etc.) and timing accuracy, built
   stroke of the paradiddle it plays when the app opens (`src/ui/octopus-shape.ts`). The icons are drawn from `public/icon.svg`;
   after a change give them new names, or Android keeps the old one. In the pattern, right is solid, left is a ring, accents are bigger; the light
   around the box beats with the click and goes out in a silent bar. The pattern must not move between Start, Stop and the answer.
+- **Undo** (2026-12-30): the last answer or skip can be taken back until the next Start. It restores the card, the review, the
+  queue and the unlocked stage, and asks the question again. In an export, a `rate` or `item_skip` event followed by `undo` was
+  taken back (its review is gone), and a session can have two `session_end`: the last one counts.
 - **New versions** (2026-12-30): an open page offers "New version, Reload" on the home screen only (`src/ui/update.ts`), as Beckon does.
 - **UI copy** always in EN + PT (`src/i18n/en.ts`, `pt.ts`).
 

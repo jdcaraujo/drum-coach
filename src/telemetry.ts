@@ -30,6 +30,7 @@ export type EventType =
   | 'mic_error'
   | 'mic_test'
   | 'rate'
+  | 'undo'
   | 'export'
   | 'import'
 
